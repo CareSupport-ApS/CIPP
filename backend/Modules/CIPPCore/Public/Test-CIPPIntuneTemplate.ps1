@@ -131,6 +131,10 @@ function Test-CIPPIntuneTemplate {
     if ($TenantFilter) {
         try {
             $Replaced = Get-CIPPTextReplacement -TenantFilter $TenantFilter -Text $JsonText -EscapeForJson
+            if ($Policy.payload -or $Policy.configurationXml) {
+                try { Resolve-CIPPAppleProfilePayload -Policy ($Replaced | ConvertFrom-Json -Depth 100) -TenantFilter $TenantFilter }
+                catch { Add-Finding 'Error' 'AppleProfileReplacementFailed' '' $_.Exception.Message }
+            }
             # %name% is also Windows environment variable syntax, which is meant to reach the device unexpanded.
             $EnvironmentTokens = @(
                 '%programfiles%', '%programfiles(x86)%', '%programdata%', '%windir%', '%systemroot%',

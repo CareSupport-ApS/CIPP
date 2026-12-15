@@ -54,6 +54,7 @@ function Get-CIPPIntuneTemplateForTenant {
         # and a Catalog policy loses the settings this tenant cannot hold, because deployment
         # drops those before sending it.
         $Object = Merge-CIPPIntuneTemplateIdentity -Policy $Object -TemplateType $TemplateType -DisplayName $JSONData.Displayname -Description $JSONData.Description
+        if ($Object.payload -or $Object.configurationXml) { Resolve-CIPPAppleProfilePayload -Policy $Object -TenantFilter $TenantFilter }
         if ($TemplateType -eq 'Catalog') {
             try {
                 $Object = Select-CIPPIntuneAvailableSetting -Policy $Object -TenantFilter $TenantFilter

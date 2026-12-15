@@ -2,6 +2,12 @@
 
 Lists the Intune policy templates saved in CIPP, which are the templates the **Deploy Policy** button on the policy pages draws from. Templates can be imported from a community repository, captured from an existing tenant, or created by saving a policy from one of the policy list pages. Filter buttons narrow the list to Synced Templates or Custom Templates.
 
+## Variables in Apple profiles
+
+For macOS preference files and macOS or iOS/iPadOS custom profiles, put variables inside UTF-8 XML string values. For example, set the UniFi Endpoint `OrgDomain` preference to `<string>%UniFiOrgDomain%</string>`. Define the variable for each tenant before deployment. The deployment drawer cannot prompt for variables inside encoded content.
+
+CIPP resolves the values during tenant validation, deployment and comparison. Missing or blank variables block deployment. Check for conflicting vendor placeholders such as `%name%`. Signed profiles and binary plists pass through unchanged. Keep the original file because recapturing a deployed profile can overwrite placeholders with tenant values.
+
 ## Action Buttons
 
 <details>
