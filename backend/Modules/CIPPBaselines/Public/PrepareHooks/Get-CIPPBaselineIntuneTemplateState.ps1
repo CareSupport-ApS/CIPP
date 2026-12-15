@@ -77,6 +77,7 @@ function Get-CIPPBaselineIntuneTemplateState {
     }
     $RawJson = Get-CIPPTextReplacement -TenantFilter $TenantFilter -Text $RawJson -EscapeForJson
     $Payload = $RawJson | ConvertFrom-Json -Depth 100
+    if ($Payload.payload -or $Payload.configurationXml) { Resolve-CIPPAppleProfilePayload -Policy $Payload -TenantFilter $TenantFilter }
 
     $PolicyName = Get-CIPPIntunePolicyName -TemplateType $TemplateType -RawJSON $RawJson -DisplayName $Template.Displayname
 

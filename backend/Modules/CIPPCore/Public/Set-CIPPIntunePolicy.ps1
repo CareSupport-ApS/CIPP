@@ -196,6 +196,7 @@ function Set-CIPPIntunePolicy {
                 $PlatformType = 'deviceManagement'
                 $TemplateTypeURL = 'deviceConfigurations'
                 $PolicyFile = $RawJSON | ConvertFrom-Json
+                if ($PolicyFile.payload -or $PolicyFile.configurationXml) { Resolve-CIPPAppleProfilePayload -Policy $PolicyFile -TenantFilter $TenantFilter }
                 if ([string]::IsNullOrWhiteSpace($DisplayName)) { $DisplayName = $PolicyFile.displayName ?? $PolicyFile.name }
                 if ([string]::IsNullOrWhiteSpace($DisplayName)) {
                     throw "This device configuration template has no name - the template's Displayname column and the payload's displayName are both empty. Recreate the template."

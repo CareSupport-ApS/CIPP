@@ -157,6 +157,7 @@ function Invoke-CIPPStandardIntuneTemplate {
         try {
             $JSONExistingPolicy = $ExistingPolicy.cippconfiguration | ConvertFrom-Json
             $JSONTemplate = $RawJSON | ConvertFrom-Json
+            if ($JSONTemplate.payload -or $JSONTemplate.configurationXml) { Resolve-CIPPAppleProfilePayload -Policy $JSONTemplate -TenantFilter $Tenant }
 
             # Compare against what deployment actually sends, not what the payload was captured
             # with. Remediation writes the template's Displayname and Description columns over the
