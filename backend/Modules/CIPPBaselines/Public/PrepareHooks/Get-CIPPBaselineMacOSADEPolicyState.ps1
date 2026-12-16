@@ -25,6 +25,7 @@ function Get-CIPPBaselineMacOSADEPolicyState {
         throw 'Set ADETokenId to an existing Apple enrollment token ID for this tenant.'
     }
 
+    $TokenUri = "$Root/depOnboardingSettings/$([uri]::EscapeDataString($Selected[0].id))"
     $Policies = @(New-GraphGetRequest -uri "$Root/configurationPolicies" -tenantid $TenantFilter -ErrorAction Stop)
     $Found = @($Policies | Where-Object {
             $_.name -eq $Policy.name -and $_.creationSource -eq $Policy.creationSource -and
@@ -35,6 +36,7 @@ function Get-CIPPBaselineMacOSADEPolicyState {
         return @{
             Expected = [pscustomobject]@{ policyPresent = $true }
             Current  = [pscustomobject]@{ policyPresent = $false }
+            TokenUri = $TokenUri
             Policy   = $Policy
         }
     }
@@ -45,7 +47,8 @@ function Get-CIPPBaselineMacOSADEPolicyState {
     }
     $Settings = @(New-GraphGetRequest -uri "$Root/configurationPolicies/$($Existing.id)/settings" -tenantid $TenantFilter -ErrorAction Stop)
     if (!$Settings.Count) { throw 'Could not read the existing enrollment policy settings.' }
-    @{
+    $State = @{
+        TokenUri    = $TokenUri
         Expected    = [pscustomobject]@{ settings = $Policy.settings; description = [string]$Policy.description }
         Current     = [pscustomobject]@{ settings = $Settings; description = [string]$Existing.description }
         CompareType = 'Catalog'
@@ -53,4 +56,20 @@ function Get-CIPPBaselineMacOSADEPolicyState {
         Existing    = $Existing
         Policy      = $Policy
     }
+    $Options = $Item.Variables
+    if ("$($Options.assignMacs)" -eq 'true' -or "$($Options.setDefault)" -eq 'true') {
+        $Target = Get-CIPPBaselineMacOSADETarget -TenantFilter $TenantFilter -TokenUri $TokenUri -PolicyId $Existing.id -PolicyName $Policy.name -Options $Options
+        if (!$Target) { throw 'No matching macOS ECv2 mirror yet. Check token synchronization before retrying.' }
+        if ("$($Options.assignMacs)" -eq 'true') {
+            $State.Expected | Add-Member -NotePropertyName unassignedMacs -NotePropertyValue 0
+            $State.Current | Add-Member -NotePropertyName unassignedMacs -NotePropertyValue $Target.Serials.Count
+            $State.StrictCompare += 'unassignedMacs'
+        }
+        if ("$($Options.setDefault)" -eq 'true') {
+            $State.Expected | Add-Member -NotePropertyName isDefault -NotePropertyValue $true
+            $State.Current | Add-Member -NotePropertyName isDefault -NotePropertyValue $Target.IsDefault
+            $State.StrictCompare += 'isDefault'
+        }
+    }
+    $State
 }
