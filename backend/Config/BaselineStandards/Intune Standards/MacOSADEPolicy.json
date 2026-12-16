@@ -1,0 +1,55 @@
+{
+  "name": "MacOSADEPolicy",
+  "label": "macOS Automated Device Enrollment policy",
+  "cat": "Intune Standards",
+  "tag": [],
+  "impact": "High Impact",
+  "helpText": "Select a saved macOS ADE enrollment policy template. Set the ADETokenId custom variable per tenant. Configure device assignments and the token default separately in Intune.",
+  "executiveText": "Checks that Mac setup settings match the selected enrollment policy.",
+  "docsDescription": "Capture an enrollment policy from Intune as a CIPP template. Set ADETokenId to the target enrollment program token ID in each tenant. Matches the exact policy name and token, creates missing policies and updates settings. Existing scope tags are preserved. Device assignments and the default policy are outside this check.",
+  "impactColour": "warning",
+  "addedDate": "2026-12-16",
+  "powershellEquivalent": "Graph beta deviceManagement/configurationPolicies",
+  "recommendedBy": [],
+  "requiredCapabilities": [
+    "INTUNE_EDU",
+    "INTUNE_A",
+    "MDM_Services",
+    "EMS",
+    "SCCM",
+    "MICROSOFTINTUNEPLAN1"
+  ],
+  "disabledFeatures": {
+    "report": false,
+    "warn": false,
+    "remediate": false
+  },
+  "secureScoreImpact": 0,
+  "compare": "subset",
+  "variables": {
+    "intuneTemplate": {
+      "type": "autoComplete",
+      "label": "macOS ADE enrollment policy template",
+      "required": true,
+      "api": {
+        "url": "/api/ListIntuneTemplates",
+        "labelField": "Displayname",
+        "valueField": "GUID",
+        "queryKey": "ListIntuneTemplates",
+        "showRefresh": true,
+        "templateView": {
+          "title": "Intune Template",
+          "property": "RAWJson",
+          "type": "intune"
+        }
+      }
+    }
+  },
+  "prepare": "Get-CIPPBaselineMacOSADEPolicyState",
+  "remediate": {
+    "executor": "MacOSADEPolicy",
+    "intuneTemplate": "%intuneTemplate%"
+  },
+  "multiple": true,
+  "instanceIdentity": "intuneTemplate"
+}
