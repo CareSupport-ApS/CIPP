@@ -4,9 +4,9 @@
   "cat": "Intune Standards",
   "tag": [],
   "impact": "High Impact",
-  "helpText": "Select a saved macOS ADE enrollment policy template. Set the ADETokenId custom variable per tenant. Configure device assignments and the token default separately in Intune.",
+  "helpText": "Choose an ADE template and set ADETokenId per tenant. Assignment replaces existing policies on all imported Macs under this token. The default applies to future Macs. Enable these switches on only one baseline per token.",
   "executiveText": "Checks that Mac setup settings match the selected enrollment policy.",
-  "docsDescription": "Capture an enrollment policy from Intune as a CIPP template. Set ADETokenId to the target enrollment program token ID in each tenant. Matches the exact policy name and token, creates missing policies and updates settings. Existing scope tags are preserved. Device assignments and the default policy are outside this check.",
+  "docsDescription": "Capture an enrollment policy from Intune as a CIPP template. Set ADETokenId to the target enrollment program token ID in each tenant. Matches the exact policy name and token, creates missing policies and updates settings. Existing scope tags are preserved. Assignment includes Macs already targeted by other policies and takes effect at the next enrollment. Turning a switch off leaves that target unchanged.",
   "impactColour": "warning",
   "addedDate": "2026-12-16",
   "powershellEquivalent": "Graph beta deviceManagement/configurationPolicies",
@@ -43,12 +43,24 @@
           "type": "intune"
         }
       }
+    },
+    "assignMacs": {
+      "type": "switch",
+      "label": "Assign to all Macs on this token, replacing existing assignments",
+      "default": false
+    },
+    "setDefault": {
+      "type": "switch",
+      "label": "Set as the token’s default macOS enrollment policy",
+      "default": false
     }
   },
   "prepare": "Get-CIPPBaselineMacOSADEPolicyState",
   "remediate": {
     "executor": "MacOSADEPolicy",
-    "intuneTemplate": "%intuneTemplate%"
+    "intuneTemplate": "%intuneTemplate%",
+    "assignMacs": "%assignMacs%",
+    "setDefault": "%setDefault%"
   },
   "multiple": true,
   "instanceIdentity": "intuneTemplate"
